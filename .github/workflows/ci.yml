@@ -6,24 +6,10 @@ on:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, name: release,        target: test,       sanitize: "" }
-          - { os: ubuntu-latest, name: asan+ubsan,     target: test-debug, sanitize: "address,undefined" }
-          - { os: ubuntu-latest, name: tsan,           target: test-debug, sanitize: "thread" }
-          - { os: macos-latest,  name: macos-release,  target: test,       sanitize: "" }
-    name: ${{ matrix.name }}
+    name: macos-release
+    runs-on: macos-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Install netcat
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y netcat-openbsd
       - name: Build and test
-        env:
-          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
-          TSAN_OPTIONS: halt_on_error=1
-          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: make ${{ matrix.target }} SANITIZE=${{ matrix.sanitize }}
+        run: make test

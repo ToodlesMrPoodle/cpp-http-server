@@ -41,7 +41,7 @@ Requirements: a C++17 compiler (clang or gcc), CMake ≥ 3.16, and macOS or Linu
 make build        # Release build -> build/http_server
 make run          # serve ./www on port 8080
 make test         # end-to-end smoke tests (24 checks)
-make test-debug   # same tests against a sanitizer build
+make test-debug   # same tests against a UBSan build
 make bench        # load test with ApacheBench
 ```
 
@@ -141,10 +141,11 @@ $ make test
 24 passed, 0 failed
 ```
 
-**Memory and threading checks:**
+**Memory checks:**
 
 - **macOS:** `leaks --atExit -- ./build/http_server` reported **0 leaks** after 400 requests and a Ctrl-C shutdown. `make test-debug` runs the suite under UBSan.
-- **Linux (GitHub Actions):** [CI](.github/workflows/ci.yml) runs the suite under ASan with LeakSanitizer and under TSan, to catch memory errors and data races. The original plan called for Valgrind, which doesn't run on Apple Silicon, and Apple clang's ASan/TSan runtimes hang or crash on macOS 26, so these checks only run on Linux.
+- **CI:** [GitHub Actions](.github/workflows/ci.yml) builds and runs the test suite on macOS for every push.
+- The original plan called for Valgrind, which doesn't run on Apple Silicon. Apple clang's ASan and TSan runtimes hang or crash on macOS 26, so UBSan is the only sanitizer used here. On Linux you can still run `make test-debug SANITIZE=address,undefined` or `SANITIZE=thread`.
 
 ## Benchmarks
 
@@ -199,7 +200,7 @@ Throughput is mostly bounded by setting up and tearing down a TCP connection per
 - Bugs I hit in my own test script:
   - `printf "$input"` treated `%zz` as a format directive.
   - Collecting `curl -w '%{http_code}'` output from parallel jobs without newlines made `grep -c` count one line instead of 50.
-- Tooling is platform-specific. Valgrind doesn't support Apple Silicon. Apple's ASan hangs during startup and its TSan segfaults on an empty program on macOS 26. So I used `leaks` and UBSan locally and moved ASan and TSan to Linux CI.
+- Tooling is platform-specific. Valgrind doesn't support Apple Silicon. Apple's ASan hangs during startup and its TSan segfaults on an empty program on macOS 26. So I relied on `leaks` and UBSan instead.
 - Benchmark numbers need context. With `Connection: close` I'm mostly measuring TCP handshakes. Keep-alive would be the biggest throughput improvement.
 
 ## Limitations and future work
@@ -224,7 +225,7 @@ Throughput is mostly bounded by setting up and tearing down a TCP connection per
 - [x] **Phase 3:** HTTP/1.1 request parsing with `400 Bad Request` on malformed input
 - [x] **Phase 4:** File routing, MIME types, `std::filesystem` path-traversal protection (`403`)
 - [x] **Phase 5:** Valid response framing, partial-write-safe sends, always closing the client fd
-- [x] **Phase 6:** Leak checking, sanitizers, load testing at 10/50/100 concurrency
+- [x] **Phase 6:** Leak checking, UBSan, load testing at 10/50/100 concurrency
 
 ## License
 
