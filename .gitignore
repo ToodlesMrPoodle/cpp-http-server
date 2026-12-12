@@ -1,0 +1,6 @@
+build/
+build-debug/
+src/server
+.DS_Store
+.vscode/
+compile_commands.json

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cpp-http-server</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">HTTP/1.1 · C++17 · POSIX sockets</p>
+    <h1>It works.</h1>
+    <p>
+      This page was served by a multithreaded static file server written from scratch
+      in C++: no frameworks, just <code>socket()</code>, <code>poll()</code>,
+      <code>std::thread</code> and <code>std::filesystem</code>.
+    </p>
+    <ul class="checks">
+      <li>Thread pool with a mutex + condition-variable work queue</li>
+      <li>Hand-written HTTP/1.1 request parser</li>
+      <li>Path-traversal protection via canonical paths</li>
+      <li>MIME types, partial-write-safe sends, graceful shutdown</li>
+    </ul>
+    <p class="muted">Try <a href="/does-not-exist">a missing page</a> to see the 404 handler.</p>
+  </main>
+</body>
+</html>
